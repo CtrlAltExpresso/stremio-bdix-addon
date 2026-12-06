@@ -1,6 +1,6 @@
 # Stremio BDIX Addon
 
-[**Install this addon in Stremio — one click**](https://stremio-bdix-addon.iknowshelikeitmore.workers.dev/public/install.html)
+[**Install this addon in Stremio — one click**](https://stremio-bdix-addon.ctrlaltex.workers.dev/public/install.html)
 
 GitHub strips `stremio://` links from rendered READMEs, so the button above points to an HTTPS page that immediately opens `stremio://...manifest.json` and asks Stremio to add the addon. If your browser blocks the auto-open, tap **Open in Stremio** on that page.
 
@@ -207,7 +207,7 @@ Two things can still take the link offline:
 
 ### Always on with no machine of ours (Cloudflare Workers, free)
 
-Deployed instance: **[stremio-bdix-addon.iknowshelikeitmore.workers.dev](https://stremio-bdix-addon.iknowshelikeitmore.workers.dev/manifest.json)**,
+Deployed instance: **[stremio-bdix-addon.ctrlaltex.workers.dev](https://stremio-bdix-addon.ctrlaltex.workers.dev/manifest.json)**,
 D1 database `bdix` (APAC), 73,563 titles imported. `worker/wrangler.toml` pins the
 `account_id`; deploys authenticate with `CLOUDFLARE_API_TOKEN` in the environment.
 
