@@ -1,14 +1,14 @@
 # Stremio BDIX Addon
 
-[**Install this addon in Stremio — one click**](https://arch.tail3e66c6.ts.net/public/install.html)
+[**Install this addon in Stremio — one click**](https://stremio-bdix-addon.iknowshelikeitmore.workers.dev/public/install.html)
 
 GitHub strips `stremio://` links from rendered READMEs, so the button above points to an HTTPS page that immediately opens `stremio://...manifest.json` and asks Stremio to add the addon. If your browser blocks the auto-open, tap **Open in Stremio** on that page.
 
-The hostname is **permanent**: the addon is exposed through a Tailscale Funnel on
-`arch`, so `https://arch.tail3e66c6.ts.net` never changes. The addon runs as a
-systemd user service with lingering enabled, so it starts at boot without a login
-and `tailscale funnel --bg` survives restarts. `npm run url` prints the live URL and
-warns if it stops answering.
+That host is a Cloudflare Worker with the whole index in D1 (`worker/`, see below), so
+the link stays up with this PC **off, asleep or offline** — free plan, no card. The
+same addon also runs locally and is exposed through a Tailscale Funnel on `arch` at
+`https://arch.tail3e66c6.ts.net` (systemd user service with lingering, `npm run url`
+prints it), which is only reachable while that machine is awake.
 
 Indexes BDIX h5ai media servers — both the LAN hosts and the public hosts linked by
 `http://main.circleftp.net/` — and exposes them as Stremio catalogs with **direct HTTP
@@ -207,6 +207,10 @@ Two things can still take the link offline:
 
 ### Always on with no machine of ours (Cloudflare Workers, free)
 
+Deployed instance: **[stremio-bdix-addon.iknowshelikeitmore.workers.dev](https://stremio-bdix-addon.iknowshelikeitmore.workers.dev/manifest.json)**,
+D1 database `bdix` (APAC), 73,563 titles imported. `worker/wrangler.toml` pins the
+`account_id`; deploys authenticate with `CLOUDFLARE_API_TOKEN` in the environment.
+
 `worker/` is a port of the addon to a Cloudflare Worker + D1. Nothing runs on your
 desktop, so the link works with the PC off, asleep, or gone. Free plan limits:
 100k requests/day, 5 GB D1 storage, 100k rows written/day — the index is 73,563
@@ -214,7 +218,7 @@ title rows + 18,728 episode chunks (91,636 rows), so one import fits.
 
 ```bash
 npm run worker:seed                    # data/index.json -> worker/.seed/*.sql
-npx wrangler login                     # one browser click, no credit card
+export CLOUDFLARE_API_TOKEN=...        # API token: Workers Scripts Edit + D1 Edit
 cd worker && npx wrangler d1 create bdix   # copy database_id into wrangler.toml
 cd .. && npm run worker:seed:apply -- --remote
 npm run worker:deploy                  # -> https://stremio-bdix-addon.<you>.workers.dev

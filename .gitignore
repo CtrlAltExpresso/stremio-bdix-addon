@@ -3,3 +3,4 @@ data/index.json
 *.log
 worker/.seed/
 worker/.wrangler/
+.cloudflare-token

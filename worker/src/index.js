@@ -20,6 +20,7 @@ import {
     hasToken,
     labelFor,
     normalizeTitle,
+    safeDecode,
     streamFor,
     titleTokens
 } from './util.js'
@@ -390,7 +391,9 @@ export default {
             const route = pathname.match(/^\/(catalog|meta|stream)\/([^/]+)\/(.+)\.json$/)
             if (route) {
                 const [, resource, type, rawId] = route
-                const [id, ...extraSegments] = rawId.split('/')
+                // url.pathname keeps percent-encoding: episode ids arrive as
+                // "df1%3A...%7C1" and must be decoded or every lookup misses.
+                const [id, ...extraSegments] = rawId.split('/').map(safeDecode)
                 const extra = {}
                 for (const segment of extraSegments) {
                     const [key, value = ''] = segment.split('=')

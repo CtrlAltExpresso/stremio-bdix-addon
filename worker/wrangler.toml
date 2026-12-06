@@ -1,5 +1,6 @@
 name = "stremio-bdix-addon"
 main = "src/index.js"
+account_id = "fdd25b82c8eac0512c4225897783b2f8"
 compatibility_date = "2026-12-01"
 compatibility_flags = ["nodejs_compat"]
 
@@ -11,10 +12,11 @@ binding = "ASSETS"
 html_handling = "none"
 
 # Local development needs no Cloudflare account:
-#   npm run worker:seed:local && npm run worker:dev
-# After `npx wrangler login` + `npx wrangler d1 create bdix`, paste the real
-# database_id here and run `npm run worker:deploy`.
+#   npm run worker:seed -- --local && npm run worker:seed:apply -- --local
+# Remote (requires CLOUDFLARE_API_TOKEN in the environment):
+#   npm run worker:seed && npm run worker:seed:apply -- --remote
+#   npm run worker:deploy
 [[d1_databases]]
 binding = "DB"
 database_name = "bdix"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "c3630dbb-c734-420a-a1d5-de86faf4925e"
