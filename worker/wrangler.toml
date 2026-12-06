@@ -1,0 +1,20 @@
+name = "stremio-bdix-addon"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+# install.html and poster.png are served by the Worker at /public/*
+[assets]
+directory = "../public"
+binding = "ASSETS"
+# Serve /install.html as-is instead of redirecting to the extensionless /install.
+html_handling = "none"
+
+# Local development needs no Cloudflare account:
+#   npm run worker:seed:local && npm run worker:dev
+# After `npx wrangler login` + `npx wrangler d1 create bdix`, paste the real
+# database_id here and run `npm run worker:deploy`.
+[[d1_databases]]
+binding = "DB"
+database_name = "bdix"
+database_id = "00000000-0000-0000-0000-000000000000"

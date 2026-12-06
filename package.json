@@ -10,7 +10,11 @@
     "install:addon": "node addon.js --install",
     "launch": "node addon.js --launch",
     "phone": "bash scripts/phone-link.sh",
-    "url": "bash scripts/tunnel-url.sh"
+    "url": "bash scripts/tunnel-url.sh",
+    "worker:seed": "node scripts/worker-seed.js",
+    "worker:seed:apply": "bash scripts/worker-seed-apply.sh",
+    "worker:dev": "cd worker && npx wrangler dev",
+    "worker:deploy": "cd worker && npx wrangler deploy"
   },
   "dependencies": {
     "stremio-addon-sdk": "^1.6.10"

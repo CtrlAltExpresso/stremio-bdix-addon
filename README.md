@@ -205,6 +205,34 @@ Two things can still take the link offline:
 - Tailscale node keys expire after 180 days unless key expiry is disabled for this
   machine in the Tailscale admin console (**Machines → arch → Disable key expiry**).
 
+### Always on with no machine of ours (Cloudflare Workers, free)
+
+`worker/` is a port of the addon to a Cloudflare Worker + D1. Nothing runs on your
+desktop, so the link works with the PC off, asleep, or gone. Free plan limits:
+100k requests/day, 5 GB D1 storage, 100k rows written/day — the index is 73,563
+title rows + 18,728 episode chunks (91,636 rows), so one import fits.
+
+```bash
+npm run worker:seed                    # data/index.json -> worker/.seed/*.sql
+npx wrangler login                     # one browser click, no credit card
+cd worker && npx wrangler d1 create bdix   # copy database_id into wrangler.toml
+cd .. && npm run worker:seed:apply -- --remote
+npm run worker:deploy                  # -> https://stremio-bdix-addon.<you>.workers.dev
+```
+
+The addon answers the same paths as the Node build (`/manifest.json`,
+`/catalog/...`, `/meta/...`, `/stream/...`) and serves the install page at
+`/public/install.html`. Test it without any account first:
+
+```bash
+npm run worker:seed:apply              # --local is the default (miniflare + local D1)
+npm run worker:dev                     # http://localhost:8787
+curl -s localhost:8787/stream/movie/tt33764258.json | head -c 200
+```
+
+Refreshing the catalog re-imports all rows, so it burns the daily write budget;
+do it on a day you can wait, or run Workers/D1 on the paid plan ($5/mo).
+
 ### Running it on an always-on host (PC can be off)
 
 Serving only the addon JSON needs ~1.2 GB RAM (the whole index is parsed into
