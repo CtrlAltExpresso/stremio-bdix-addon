@@ -1,8 +1,14 @@
 # Stremio BDIX Addon
 
-[**Install this addon in Stremio — one click**](https://specialist-give-moderator-films.trycloudflare.com/public/install.html)
+[**Install this addon in Stremio — one click**](https://arch.tail3e66c6.ts.net/public/install.html)
 
-GitHub strips `stremio://` links from rendered READMEs, so the button above points to an HTTPS page that immediately opens `stremio://...manifest.json` and asks Stremio to add the addon. If your browser blocks the auto-open, tap **Open in Stremio** on that page. The addon and tunnel run as systemd user services, so they survive shell/session restarts; a quick-tunnel URL can still change if the tunnel restarts. After a restart, refresh this link with `npm run url -- --update` (prints the live URL, rewrites it in this README, and warns if it does not answer).
+GitHub strips `stremio://` links from rendered READMEs, so the button above points to an HTTPS page that immediately opens `stremio://...manifest.json` and asks Stremio to add the addon. If your browser blocks the auto-open, tap **Open in Stremio** on that page.
+
+The hostname is **permanent**: the addon is exposed through a Tailscale Funnel on
+`arch`, so `https://arch.tail3e66c6.ts.net` never changes. The addon runs as a
+systemd user service with lingering enabled, so it starts at boot without a login
+and `tailscale funnel --bg` survives restarts. `npm run url` prints the live URL and
+warns if it stops answering.
 
 Indexes BDIX h5ai media servers — both the LAN hosts and the public hosts linked by
 `http://main.circleftp.net/` — and exposes them as Stremio catalogs with **direct HTTP
@@ -51,22 +57,22 @@ It prints an HTTPS URL and a `stremio://...` link. Open the HTTPS URL on your ph
 tap **INSTALL**, and Stremio will ask whether to add the addon. Full details are in
 [docs/PHONE.md](docs/PHONE.md).
 
-Current one-click page (verified live, changes on tunnel restart — refresh with
-`npm run url -- --update`):
+Permanent one-click page (Tailscale Funnel, verified live):
 
 ```
-https://specialist-give-moderator-films.trycloudflare.com/public/install.html
+https://arch.tail3e66c6.ts.net/public/install.html
 ```
 
 Raw manifest URL for manual add:
 
 ```
-https://specialist-give-moderator-films.trycloudflare.com/manifest.json
+https://arch.tail3e66c6.ts.net/manifest.json
 ```
 
-Items from `172.16.50.x` need the phone on the same WiFi — the tunnel exposes only the
+Items from `172.16.50.x` need the phone on the same WiFi — the funnel exposes only the
 small addon JSON, not those media files. Items from `*.circleftp.net` are on public
-hostnames, so they also play over mobile data.
+hostnames, so they also play over mobile data. The link only answers while `arch` is
+powered on and awake (see the Funnel section below).
 
 ## Setup
 
@@ -170,10 +176,34 @@ nothing breaks when `/tmp` is cleaned:
 ```bash
 install -m644 systemd/*.service ~/.config/systemd/user/
 systemctl --user daemon-reload
-systemctl --user enable --now stremio-bdix-addon stremio-bdix-tunnel
+systemctl --user enable --now stremio-bdix-addon
 journalctl --user -u stremio-bdix-addon -f   # addon requests + index loads
 npm run url                                  # current install link
 ```
+
+## Permanent public URL (Tailscale Funnel)
+
+The addon is published with Tailscale Funnel, which gives a stable HTTPS hostname
+without a domain:
+
+```bash
+sudo pacman -S tailscale
+sudo systemctl enable --now tailscaled
+sudo tailscale up                    # one browser login
+sudo tailscale funnel --bg 7000      # permanent URL: https://<host>.<tailnet>.ts.net
+```
+
+`--bg` stores the config in tailscaled's state, so the funnel comes back after a
+reboot or suspend. The systemd unit `stremio-bdix-tunnel.service` (Cloudflare quick
+tunnel, `npm run phone`) is kept only as a fallback and is disabled by default,
+because its hostname changes on every restart.
+
+Two things can still take the link offline:
+
+- The machine must be **awake and online**. Suspend kills the addon along with the
+  funnel; it recovers on wake.
+- Tailscale node keys expire after 180 days unless key expiry is disabled for this
+  machine in the Tailscale admin console (**Machines → arch → Disable key expiry**).
 
 ## Re-indexing
 
