@@ -1,0 +1,15 @@
+[Unit]
+Description=Stremio BDIX Addon
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/sakib/stremio-bdix-addon
+Environment=PORT=7000
+ExecStart=/usr/bin/node /home/sakib/stremio-bdix-addon/addon.js
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=default.target

@@ -2,6 +2,8 @@
 'use strict'
 
 const fs = require('node:fs')
+const os = require('node:os')
+const path = require('node:path')
 const { addonBuilder, serveHTTP } = require('stremio-addon-sdk')
 const config = require('./lib/config')
 const { safeDecode, streamFor, formatBytes, normalizeTitle, decodeId, qualityOf } = require('./lib/util')
@@ -262,11 +264,16 @@ const manifest = {
 
 const builder = new addonBuilder(manifest)
 
+// Request log goes to the OS temp dir, never a fixed /tmp/opencode path:
+// that directory can be cleaned up, and a missing log dir used to break the
+// systemd units (status=209/STDOUT) before anything even started.
+const REQUEST_LOG = process.env.REQUEST_LOG || path.join(os.tmpdir(), 'stremio-bdix-addon-requests.log')
+
 function logCall(resource, args) {
     const line = `${new Date().toISOString()} ${resource} type=${args.type || '-'} id=${args.id || '-'} extra=${JSON.stringify(args.extra || {})}\n`
     console.error(line.trim())
     try {
-        fs.appendFileSync('/tmp/opencode/addon-requests.log', line)
+        fs.appendFileSync(REQUEST_LOG, line)
     } catch {
         // logging must never break a request
     }

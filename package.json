@@ -9,7 +9,8 @@
     "start": "node addon.js",
     "install:addon": "node addon.js --install",
     "launch": "node addon.js --launch",
-    "phone": "bash scripts/phone-link.sh"
+    "phone": "bash scripts/phone-link.sh",
+    "url": "bash scripts/tunnel-url.sh"
   },
   "dependencies": {
     "stremio-addon-sdk": "^1.6.10"

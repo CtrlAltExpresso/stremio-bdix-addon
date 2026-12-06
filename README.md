@@ -1,8 +1,8 @@
 # Stremio BDIX Addon
 
-[**Install this addon in Stremio — one click**](https://specially-bean-close-duck.trycloudflare.com/public/install.html)
+[**Install this addon in Stremio — one click**](https://specialist-give-moderator-films.trycloudflare.com/public/install.html)
 
-GitHub strips `stremio://` links from rendered READMEs, so the button above points to an HTTPS page that immediately opens `stremio://...manifest.json` and asks Stremio to add the addon. If your browser blocks the auto-open, tap **Open in Stremio** on that page. The addon and tunnel run as systemd user services, so they survive shell/session restarts; a quick-tunnel URL can still change if the tunnel restarts.
+GitHub strips `stremio://` links from rendered READMEs, so the button above points to an HTTPS page that immediately opens `stremio://...manifest.json` and asks Stremio to add the addon. If your browser blocks the auto-open, tap **Open in Stremio** on that page. The addon and tunnel run as systemd user services, so they survive shell/session restarts; a quick-tunnel URL can still change if the tunnel restarts. After a restart, refresh this link with `npm run url -- --update` (prints the live URL, rewrites it in this README, and warns if it does not answer).
 
 Indexes BDIX h5ai media servers — both the LAN hosts and the public hosts linked by
 `http://main.circleftp.net/` — and exposes them as Stremio catalogs with **direct HTTP
@@ -51,16 +51,17 @@ It prints an HTTPS URL and a `stremio://...` link. Open the HTTPS URL on your ph
 tap **INSTALL**, and Stremio will ask whether to add the addon. Full details are in
 [docs/PHONE.md](docs/PHONE.md).
 
-Current one-click page (verified live, changes on tunnel restart):
+Current one-click page (verified live, changes on tunnel restart — refresh with
+`npm run url -- --update`):
 
 ```
-https://specially-bean-close-duck.trycloudflare.com/public/install.html
+https://specialist-give-moderator-films.trycloudflare.com/public/install.html
 ```
 
 Raw manifest URL for manual add:
 
 ```
-https://specially-bean-close-duck.trycloudflare.com/manifest.json
+https://specialist-give-moderator-films.trycloudflare.com/manifest.json
 ```
 
 Items from `172.16.50.x` need the phone on the same WiFi — the tunnel exposes only the
@@ -160,6 +161,19 @@ phone/TV on the same LAN, terminate HTTPS in front of it (Caddy/nginx + local CA
 or a tunnel) and set `ADDON_BASE_URL` to that HTTPS origin. Stream URLs themselves
 point at the BDIX hosts and must also be HTTPS if Stremio Web is used in a strict
 mixed-content context; the desktop app is unaffected.
+
+## Services on this machine
+
+Copies of the systemd user units live in `systemd/`. They log to the journal, so
+nothing breaks when `/tmp` is cleaned:
+
+```bash
+install -m644 systemd/*.service ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user enable --now stremio-bdix-addon stremio-bdix-tunnel
+journalctl --user -u stremio-bdix-addon -f   # addon requests + index loads
+npm run url                                  # current install link
+```
 
 ## Re-indexing
 
