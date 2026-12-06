@@ -205,6 +205,25 @@ Two things can still take the link offline:
 - Tailscale node keys expire after 180 days unless key expiry is disabled for this
   machine in the Tailscale admin console (**Machines → arch → Disable key expiry**).
 
+### Running it on an always-on host (PC can be off)
+
+Serving only the addon JSON needs ~1.2 GB RAM (the whole index is parsed into
+memory) and a few hundred MB of disk. Any small VPS does it; the BDIX media hosts
+are public, so the server does not need to be on your network:
+
+```bash
+bash scripts/deploy.sh user@vps        # code + index + systemd service
+bash scripts/deploy.sh user@vps --index-only   # later: push a rebuilt index
+```
+
+The script installs Node, rsyncs the repo and `data/index.json`, writes
+`/etc/systemd/system/stremio-bdix-addon.service`, and starts it. Expose it with
+Tailscale Funnel on the host (`sudo tailscale funnel --bg 7000`) to get
+`https://<host>.<tailnet>.ts.net`, then point the install link above at that name.
+The crawler still runs here, because only this machine can reach `172.16.50.x`:
+refresh the index with `npm run index` and push it with `--index-only`, which the
+addon picks up on the next request.
+
 ## Re-indexing
 
 `npm run index` rebuilds `data/index.json` atomically. The running addon reloads
